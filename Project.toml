@@ -4,7 +4,7 @@ authors = ["Romain PEREIRA <rpereira@anl.gov>"]
 version = "0.1.0"
 
 [workspace]
-projects = ["test", "docs", "examples", "deps", "res"]
+projects = ["test", "docs", "examples", "deps", "res", "benchmarks/julia"]
 
 [deps]
 CEnum = "fa961155-64e5-5f13-b03f-caf6b980ea82"

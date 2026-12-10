@@ -86,7 +86,11 @@ Add `--check` to the first command to only check that the generated files are up
 ```bash
 julia --project -e 'using Pkg; Pkg.test()'
 julia --project=examples examples/hello-from-abi.jl
+# a part of the tests ported from LLVM, GCC and XKOMP (test/ported.jl)
+timeout 20 julia --project=test test/ported.jl llvm/tasking/omp_task.jl
 ```
+`test/llvm/`, `test/gcc/` and `test/xkomp/` hold tests ported from other OpenMP
+implementations, under their original licenses: see their READMEs.
 
 # Support
 If you are look for any support, feel free to contact us directly.    

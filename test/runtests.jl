@@ -43,4 +43,8 @@ end
         @test parallel_count(4) == 4
         @test all(parallel_count(8) == 8 for _ in 1:100)
     end
+
+    @testset "ported" begin
+        include("ported.jl")
+    end
 end

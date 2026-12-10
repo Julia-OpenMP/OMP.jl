@@ -1,0 +1,57 @@
+# Translated to Julia from libgomp/testsuite/libgomp.c-c++-common/pr66199-1.c of GCC.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# PR middle-end/66199
+using OMP, Test
+
+const u = zeros(Int, 1024)
+const v = zeros(Int, 1024)
+const w = zeros(Int, 1024)
+
+function f1(a, b)
+    local d
+    @pragma "omp parallel for simd default(none) firstprivate(a, b) shared(u, v, w)" for outer d in a:b-1
+        u[d+1] = v[d+1] + w[d+1]
+    end
+    return d
+end
+
+function f2(a, b, c)
+    local d, e
+    @pragma "omp parallel for simd default(none) firstprivate(a, b) shared(u, v, w) linear(d) linear(c: 5) lastprivate(e)" for outer d in a:b-1
+        u[d+1] = v[d+1] + w[d+1]
+        c += 5
+        e = c
+    end
+    return d + c + e
+end
+
+function f3(a1, b1, a2, b2)
+    local d1, d2
+    @pragma "omp parallel for simd default(none) firstprivate(a1, b1, a2, b2) shared(u, v, w) lastprivate(d1, d2) collapse(2)" for outer d1 in a1:b1-1
+        for outer d2 in a2:b2-1
+            u[d1*32+d2+1] = v[d1*32+d2+1] + w[d1*32+d2+1]
+        end
+    end
+    return d1 + d2
+end
+
+function f4(a1, b1, a2, b2)
+    local d1, d2
+    @pragma "omp parallel for simd default(none) firstprivate(a1, b1, a2, b2) shared(u, v, w) collapse(2)" for outer d1 in a1:b1-1
+        for outer d2 in a2:b2-1
+            u[d1*32+d2+1] = v[d1*32+d2+1] + w[d1*32+d2+1]
+        end
+    end
+    return d1 + d2
+end
+
+function main()
+    # Julia loop variables end at the last value of their range (b - 1), not at b
+    @test f1(0, 1024) == 1024 - 1 &&
+          f2(0, 1024, 17) == 1024 - 1 + 2 * (17 + 5 * 1024) &&
+          f3(0, 32, 0, 32) == 64 - 2 &&
+          f4(0, 32, 0, 32) == 64 - 2
+end
+
+main()
